@@ -57,7 +57,13 @@ Tscode; Suiza no, así que su Tscode se **autocompleta por fórmula** buscando e
    donde `catalogo_nuevo.xlsx` tiene solo estas 5 columnas, en este orden, como valores (no
    fórmulas): Ip Code, Description, R/C, Category, Mks description. El script reemplaza el
    catálogo y ajusta automáticamente el rango de las fórmulas de Consolidado que lo consultan.
-   Recalcula después.
+   Recalcula después. Si el catálogo nuevo trae `Mks description` sin el código antepuesto
+   (ej. `SCOOTER HIGH-PERFORMANCE` en vez de `716 - SCOOTER HIGH-PERFORMANCE`), corre después:
+
+   ```
+   python3 apply_mkt_codes.py Consolidador_Facturacion.xlsx   # antepone el código según la hoja mkt
+   python3 recalc.py Consolidador_Facturacion.xlsx
+   ```
 
    Si en cambio lo que cambió es la tabla de mercados (`mercados.xlsx`), regenera el libro base
    completo (esto sí reconstruye todo desde cero, no solo el catálogo):
@@ -91,12 +97,14 @@ Tscode; Suiza no, así que su Tscode se **autocompleta por fórmula** buscando e
 
    `build_resumen.py` arma el **Resumen** como tabla de fórmulas que imita una tabla dinámica:
    filas agrupadas por `R/C` (con subtotal) y, dentro de cada una, por `Mks description`
-   (orden alfabético); columnas = mercado; última fila = Gran total. Es "Sum of Quantity" (no
-   incluye Amount). La pestaña **mkt** es solo la leyenda de referencia de código → nombre de
-   segmento (716 - SCOOTER HIGH-PERFORMANCE, etc.) — no la toques, no alimenta ninguna fórmula.
-   `finalize_delivery.py` la deja oculta junto con Mercados y Gamma_Catalogo (formato estándar
-   de entrega: se borra **Instrucciones** y quedan ocultas Mercados, Gamma_Catalogo y mkt;
-   visibles solo Brasil, Suiza_DE_CN_ID, Consolidado y Resumen).
+   (ahora empieza con el código, ej. `716 - SCOOTER HIGH-PERFORMANCE`, por `apply_mkt_codes.py`,
+   así que ordena por código y no alfabéticamente por nombre); columnas = mercado; última fila
+   = Gran total. Es "Sum of Quantity" (no incluye Amount). La pestaña **mkt** es la leyenda de
+   referencia código - nombre de segmento que usa `apply_mkt_codes.py` para anteponer el código
+   al `Mks description` de Gamma_Catalogo — no la edites a mano, no alimenta ninguna fórmula
+   directamente. `finalize_delivery.py` la deja oculta junto con Mercados y Gamma_Catalogo
+   (formato estándar de entrega: se borra **Instrucciones** y quedan ocultas Mercados,
+   Gamma_Catalogo y mkt; visibles solo Brasil, Suiza_DE_CN_ID, Consolidado y Resumen).
 
 Instrucciones detalladas dentro del propio libro, pestaña **Instrucciones** (mientras no se
 haya corrido `finalize_delivery.py`).
