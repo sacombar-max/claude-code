@@ -3,14 +3,20 @@
 Libro Excel (`Consolidador_Facturacion.xlsx`) para consolidar la facturación mensual de
 Brasil, China, Alemania e Indonesia en un solo formato:
 
-`mercado | cliente | pf | Ip Code | Description | Quantity | FAC | SEP | Net Price | Amount | Goods Origin | Category | R/C | Mks description | Fuente`
+`mercado | cliente | pf | Ip Code | Description | Quantity | FAC | Proximo mes | Net Price | Amount | Goods Origin | Category | R/C | Mks description | Fuente`
 
 `mercado` es el país del **cliente** (se busca por Tscode en la pestaña `Mercados`), no el país
 de fabricación — ese es `Goods Origin`. `Fuente` indica de dónde vino la fila: `Brasil` (pestaña
 Brasil) o `Suiza` (pestaña Suiza_DE_CN_ID, ya sea desde el Excel de Suiza o desde PDFs de proforma).
-`FAC` (piezas ya facturadas este mes) y `SEP` (piezas que quedan para el mes siguiente) son las
-**únicas** columnas de Consolidado pensadas para llenarse a mano, fila por fila — todas las demás
-son fórmula y no deben tocarse.
+`FAC` (piezas ya facturadas este mes) y `Proximo mes` (piezas que quedan para el mes siguiente) son
+las **únicas** columnas de Consolidado pensadas para llenarse a mano, fila por fila — todas las
+demás son fórmula y no deben tocarse.
+
+Si Brasil llega con proformas que NO están confirmadas para facturar este mes (por ejemplo, llegó
+el archivo detallado con más proformas de las que indica el resumen de facturación del mes), se
+cargan todas en la pestaña Brasil igual, pero en Consolidado esas filas quedan con `FAC = 0` y
+`Proximo mes = Quantity` (toda la cantidad pasa de una al mes siguiente, sin tocar manualmente).
+Ver `load_brasil_proformas.py` abajo.
 
 La pestaña **Mercados** tiene 3 columnas: `Tscode | Alias | Mercado`. Brasil ya trae su propio
 Tscode; Suiza no, así que su Tscode se **autocompleta por fórmula** buscando el nombre de
@@ -18,7 +24,18 @@ Tscode; Suiza no, así que su Tscode se **autocompleta por fórmula** buscando e
 
 ## Uso mensual
 
-1. Pega los datos de Brasil en la pestaña **Brasil** (reemplaza la fila de ejemplo).
+1. Pega los datos de Brasil en la pestaña **Brasil** (reemplaza la fila de ejemplo). Si en vez de
+   eso llega un archivo detallado con **todas** las proformas de Brasil (columnas Proforma | Tscode
+   | Cliente | Qty | Ipcode | Description | Invoiced | Sales force | Unit price, encabezado en la
+   fila 4) y un resumen aparte con los números de proforma del mes, usa:
+
+   ```
+   python3 load_brasil_proformas.py Consolidador_Facturacion.xlsx archivo_detallado.xlsx pf1 pf2 pf3 ...
+   ```
+
+   Pasa **todos** los números de proforma del archivo detallado (los del mes y los que no estén
+   en el resumen), no solo los confirmados — las que no estén en el resumen del mes quedan
+   marcadas como "Próximo mes" (ver arriba). El script reemplaza lo que hubiera en Brasil.
 2. Pega los datos del archivo de Suiza (agrupa Alemania, China e Indonesia) en la
    pestaña **Suiza_DE_CN_ID** — sin Tscode, esa columna se calcula sola.
 3. La pestaña **Consolidado** se arma sola con fórmulas. No está protegida a propósito: se
@@ -71,6 +88,12 @@ Tscode; Suiza no, así que su Tscode se **autocompleta por fórmula** buscando e
    cantidad de filas con datos, hay que volver a correrlo. `finalize_delivery.py` no lee
    valores calculados, así que puede ir después de `hide_blank_rows.py` sin recalcular entre
    los dos — pero sí hay que recalcular una última vez después de ambos.
+
+   `build_resumen.py` arma el **Resumen** como tabla de fórmulas que imita una tabla dinámica:
+   filas agrupadas por `R/C` (con subtotal) y, dentro de cada una, por `Mks description`
+   (orden alfabético); columnas = mercado; última fila = Gran total. Es "Sum of Quantity" (no
+   incluye Amount). La pestaña **mkt** es solo la leyenda de referencia de código → nombre de
+   segmento (716 - SCOOTER HIGH-PERFORMANCE, etc.) — no la toques, no alimenta ninguna fórmula.
 
 Instrucciones detalladas dentro del propio libro, pestaña **Instrucciones** (mientras no se
 haya corrido `finalize_delivery.py`).

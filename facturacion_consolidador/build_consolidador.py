@@ -219,13 +219,13 @@ SUIZA_LAST_ROW = 1 + SUIZA_CAP
 
 # ================= Consolidado =================
 ws = wb.create_sheet("Consolidado")
-c_headers = ["mercado", "cliente", "pf", "Ip Code", "Description", "Quantity", "FAC", "SEP",
+c_headers = ["mercado", "cliente", "pf", "Ip Code", "Description", "Quantity", "FAC", "Proximo mes",
              "Net Price", "Amount", "Goods Origin", "Category", "R/C", "Mks description", "Fuente"]
 for c, h in enumerate(c_headers, start=1):
     ws.cell(row=1, column=c, value=h)
 style_header(ws, 1, len(c_headers))
-# FAC (ya facturado este mes) y SEP (piezas que quedan para septiembre) son las únicas columnas
-# de esta pestaña que se llenan a mano, fila por fila — todo lo demás sigue siendo fórmula.
+# FAC (ya facturado este mes) y Proximo mes (piezas que quedan para el mes siguiente) son las
+# únicas columnas de esta pestaña que se llenan a mano, fila por fila — todo lo demás es fórmula.
 
 gcat_code = f"Gamma_Catalogo!$A$3:$A${GAMMA_LAST_ROW}"
 gcat_rc = f"Gamma_Catalogo!$C$3:$C${GAMMA_LAST_ROW}"
@@ -249,7 +249,7 @@ for src_row in range(2, BRASIL_LAST_ROW + 1):
     ws.cell(row=out_row, column=4, value=f'=IF({b}="","",{ip})')
     ws.cell(row=out_row, column=5, value=f'=IF({b}="","",Brasil!F{src_row})')
     ws.cell(row=out_row, column=6, value=f'=IF({b}="","",Brasil!D{src_row})')
-    # columnas 7 (FAC) y 8 (SEP): en blanco, se llenan a mano
+    # columnas 7 (FAC) y 8 (Proximo mes): en blanco, se llenan a mano
     ws.cell(row=out_row, column=9, value=f'=IF({b}="","",Brasil!H{src_row})')
     ws.cell(row=out_row, column=10, value=f'=IF({b}="","",Brasil!D{src_row}*Brasil!H{src_row})')
     ws.cell(row=out_row, column=11, value=f'=IF({b}="","","BR")')
@@ -275,7 +275,7 @@ for src_row in range(2, SUIZA_LAST_ROW + 1):
     ws.cell(row=out_row, column=4, value=f'=IF({s}="","",{ip})')
     ws.cell(row=out_row, column=5, value=f'=IF({s}="","",Suiza_DE_CN_ID!E{src_row})')
     ws.cell(row=out_row, column=6, value=f'=IF({s}="","",Suiza_DE_CN_ID!G{src_row})')
-    # columnas 7 (FAC) y 8 (SEP): en blanco, se llenan a mano
+    # columnas 7 (FAC) y 8 (Proximo mes): en blanco, se llenan a mano
     ws.cell(row=out_row, column=9, value=f'=IF({s}="","",Suiza_DE_CN_ID!H{src_row})')
     ws.cell(row=out_row, column=10, value=f'=IF({s}="","",Suiza_DE_CN_ID!I{src_row})')
     ws.cell(row=out_row, column=11, value=f'=IF({s}="","",{origen})')

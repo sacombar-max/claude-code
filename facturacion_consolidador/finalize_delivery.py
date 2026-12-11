@@ -6,7 +6,7 @@ from openpyxl import load_workbook
 #
 # Deja el libro listo para entregar: borra la pestaña Instrucciones y oculta
 # Mercados y Gamma_Catalogo (siguen ahí y las fórmulas las siguen usando,
-# solo no se muestran). Visibles: Brasil, Suiza_DE_CN_ID, Consolidado, Resumen.
+# solo no se muestran). Visibles: Brasil, Suiza_DE_CN_ID, Consolidado, Resumen, mkt.
 
 WORKBOOK = sys.argv[1] if len(sys.argv) > 1 else "Consolidador_Facturacion.xlsx"
 
@@ -19,7 +19,7 @@ for name in ["Mercados", "Gamma_Catalogo"]:
     if name in wb.sheetnames:
         wb[name].sheet_state = "hidden"
 
-for name in ["Brasil", "Suiza_DE_CN_ID", "Consolidado", "Resumen"]:
+for name in ["Brasil", "Suiza_DE_CN_ID", "Consolidado", "Resumen", "mkt"]:
     if name in wb.sheetnames:
         wb[name].sheet_state = "visible"
 
