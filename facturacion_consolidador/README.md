@@ -94,6 +94,9 @@ Tscode; Suiza no, así que su Tscode se **autocompleta por fórmula** buscando e
    (orden alfabético); columnas = mercado; última fila = Gran total. Es "Sum of Quantity" (no
    incluye Amount). La pestaña **mkt** es solo la leyenda de referencia de código → nombre de
    segmento (716 - SCOOTER HIGH-PERFORMANCE, etc.) — no la toques, no alimenta ninguna fórmula.
+   `finalize_delivery.py` la deja oculta junto con Mercados y Gamma_Catalogo (formato estándar
+   de entrega: se borra **Instrucciones** y quedan ocultas Mercados, Gamma_Catalogo y mkt;
+   visibles solo Brasil, Suiza_DE_CN_ID, Consolidado y Resumen).
 
 Instrucciones detalladas dentro del propio libro, pestaña **Instrucciones** (mientras no se
 haya corrido `finalize_delivery.py`).
